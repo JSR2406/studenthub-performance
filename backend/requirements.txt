@@ -4,11 +4,8 @@ sqlalchemy
 asyncpg
 python-multipart
 python-jose[cryptography]
-passlib[bcrypt]
+bcrypt>=4,<6
 httpx
-redis
-chromadb
-openai
 pydantic-settings
 alembic
 python-dotenv

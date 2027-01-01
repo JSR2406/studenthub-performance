@@ -8,27 +8,17 @@ services:
     volumes:
       - ./backend:/app
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file:
       - ./backend/.env
     depends_on:
       - db
-      - redis
-      - vectordb
 
   frontend:
-    build: ./frontend
+    build: ./studenthub-complete
     container_name: studenthub_frontend
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    command: npm run dev
     ports:
-      - "3000:3000"
-    environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8000
-    depends_on:
-      - backend
+      - "127.0.0.1:3000:3000"
 
   db:
     image: postgres:15-alpine
@@ -40,21 +30,7 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
       - POSTGRES_DB=${POSTGRES_DB:-studenthub}
     ports:
-      - "5432:5432"
-
-  redis:
-    image: redis:alpine
-    container_name: studenthub_redis
-    ports:
-      - "6379:6379"
-
-  vectordb:
-    image: chromadb/chroma:latest
-    container_name: studenthub_vectordb
-    ports:
-      - "8001:8000" # Chroma defaults to 8000, mapped to 8001 to avoid conflict with backend
-    environment:
-      - ALLOW_RESET=TRUE
+      - "127.0.0.1:5432:5432"
 
 volumes:
   postgres_data:

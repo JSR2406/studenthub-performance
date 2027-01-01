@@ -1,3 +1,9 @@
+# Review-only status
+
+This legacy deployment guide is retained for reference only. Do not execute it for a public/live environment. Current code is a synthetic frontend preview and scoped backend prototype; real student records, provider features and production deployment are not authorized or verified. See the README for the local synthetic-only setup.
+
+---
+
 # Production Deployment Guide
 
 ## Prerequisites
