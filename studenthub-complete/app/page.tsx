@@ -9,7 +9,7 @@ export default function Home() {
             Welcome to StudentHub
           </h1>
           <p className="text-xl text-gray-600 mb-8">
-            Your all-in-one platform for managing courses, assignments, and collaboration
+            A public reviewer preview of course organization and personal planning. Real student records and account functionality are not exposed.
           </p>
           
           <div className="flex gap-4 justify-center mb-12">
@@ -17,13 +17,13 @@ export default function Home() {
               href="/dashboard" 
               className="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 font-semibold"
             >
-              Go to Dashboard
+              View Sample Dashboard
             </Link>
             <Link 
               href="/courses" 
               className="border-2 border-blue-600 text-blue-600 px-8 py-3 rounded-lg hover:bg-blue-50 font-semibold"
             >
-              View Courses
+              View Sample Courses
             </Link>
           </div>
 
@@ -31,17 +31,17 @@ export default function Home() {
             <div className="bg-white p-6 rounded-lg shadow">
               <div className="text-4xl mb-4">📚</div>
               <h3 className="text-xl font-semibold mb-2">Course Management</h3>
-              <p className="text-gray-600">Track your courses and assignments</p>
+              <p className="text-gray-600">Explore fictional course cards</p>
             </div>
             <div className="bg-white p-6 rounded-lg shadow">
               <div className="text-4xl mb-4">👥</div>
               <h3 className="text-xl font-semibold mb-2">Study Groups</h3>
-              <p className="text-gray-600">Collaborate with classmates</p>
+              <p className="text-gray-600">Private collaboration unavailable in this preview</p>
             </div>
             <div className="bg-white p-6 rounded-lg shadow">
               <div className="text-4xl mb-4">📊</div>
               <h3 className="text-xl font-semibold mb-2">Progress Tracking</h3>
-              <p className="text-gray-600">Monitor your academic progress</p>
+              <p className="text-gray-600">No academic analytics or grading decisions are made</p>
             </div>
           </div>
         </div>

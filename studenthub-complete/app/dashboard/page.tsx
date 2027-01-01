@@ -1,26 +1,10 @@
-'use client'
-
-import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase'
+import { sampleCourses as courses } from '../sample-courses'
 
 export default function Dashboard() {
-  const [courses, setCourses] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    async function fetchCourses() {
-      const { data } = await supabase.from('courses').select('*')
-      setCourses(data || [])
-      setLoading(false)
-    }
-    fetchCourses()
-  }, [])
-
-  if (loading) return <div className="p-8">Loading...</div>
-
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
+      <h1 className="text-3xl font-bold mb-6">Sample Dashboard</h1>
+      <p className="mb-5 text-gray-600">Personal GPA, assignment records and study analytics are unavailable here. The cards below are fictional examples.</p>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {courses.map((course) => (
