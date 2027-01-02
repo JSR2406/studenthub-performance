@@ -1,51 +1,28 @@
 import Link from 'next/link'
+import { sampleCourses } from './sample-courses'
 
 export default function Home() {
-  return (
-    <main className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
-      <div className="container mx-auto px-4 py-16">
-        <div className="text-center max-w-3xl mx-auto">
-          <h1 className="text-5xl font-bold mb-6 text-gray-900">
-            Welcome to StudentHub
-          </h1>
-          <p className="text-xl text-gray-600 mb-8">
-            A public reviewer preview of course organization and personal planning. Real student records and account functionality are not exposed.
-          </p>
-          
-          <div className="flex gap-4 justify-center mb-12">
-            <Link 
-              href="/dashboard" 
-              className="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 font-semibold"
-            >
-              View Sample Dashboard
-            </Link>
-            <Link 
-              href="/courses" 
-              className="border-2 border-blue-600 text-blue-600 px-8 py-3 rounded-lg hover:bg-blue-50 font-semibold"
-            >
-              View Sample Courses
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
-            <div className="bg-white p-6 rounded-lg shadow">
-              <div className="text-4xl mb-4">📚</div>
-              <h3 className="text-xl font-semibold mb-2">Course Management</h3>
-              <p className="text-gray-600">Explore fictional course cards</p>
-            </div>
-            <div className="bg-white p-6 rounded-lg shadow">
-              <div className="text-4xl mb-4">👥</div>
-              <h3 className="text-xl font-semibold mb-2">Study Groups</h3>
-              <p className="text-gray-600">Private collaboration unavailable in this preview</p>
-            </div>
-            <div className="bg-white p-6 rounded-lg shadow">
-              <div className="text-4xl mb-4">📊</div>
-              <h3 className="text-xl font-semibold mb-2">Progress Tracking</h3>
-              <p className="text-gray-600">No academic analytics or grading decisions are made</p>
-            </div>
-          </div>
+  return <main id="main" className="wrap home">
+    <section className="hero">
+      <div>
+        <p className="eyebrow"><span className="dot"/> A calmer academic workspace</p>
+        <h1>Make space<br/>to <em>learn.</em></h1>
+        <p className="lead">See your subjects in one place. Explore how a student workspace can organize courses and help you get oriented for a new term.</p>
+        <div className="actions"><Link href="/dashboard" className="button">View sample dashboard <span aria-hidden="true">↗</span></Link><Link href="/courses" className="text-link">Browse sample courses <span aria-hidden="true">→</span></Link></div>
+        <p className="small-note">Explore without an account. This is a read-only, fictional preview.</p>
+      </div>
+      <div className="notebook" aria-label="Illustrative course planner showing the two fictional courses">
+        <header><span>THE STUDY DESK</span><span>01 / PREVIEW</span></header>
+        <div className="notebook-body"><span className="micro">YOUR SAMPLE TERM</span><h2>Everything in<br/>its place.</h2>
+          {sampleCourses.map((course,index)=><div className="notebook-row" key={course.id}><span className={'letter letter-'+index}>{index+1}</span><div><strong>{course.title}</strong><small>{course.code} · {course.credits} credits</small></div><span aria-hidden="true">↗</span></div>)}
+          <div className="notebook-foot"><span><strong>{sampleCourses.length}</strong> fictional courses</span><span><strong>{sampleCourses.reduce((sum,c)=>sum+c.credits,0)}</strong> sample credits</span></div>
         </div>
       </div>
-    </main>
-  )
+    </section>
+    <section className="explore"><div><p className="eyebrow">EXPLORE THE WORKSPACE</p><h2>Start with the essentials.</h2></div><div className="explore-list">
+      <Link href="/dashboard"><span className="number">01</span><div><h3>Get your bearings</h3><p>View the sample term and its fictional course summary.</p></div><span aria-hidden="true">↗</span></Link>
+      <Link href="/courses"><span className="number">02</span><div><h3>Find a course</h3><p>Browse and filter the fictional catalog by title or code.</p></div><span aria-hidden="true">↗</span></Link>
+      <div className="unavailable"><span className="number">03</span><div><h3>Personal study tools</h3><p>Private collaboration, enrollment and academic analytics are not available in this preview.</p></div><span className="micro">NOT ACTIVE</span></div>
+    </div></section>
+  </main>
 }
