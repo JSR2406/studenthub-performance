@@ -3,7 +3,7 @@ import { sampleCourses as courses } from '../sample-courses'
 
 export default function Dashboard() {
   const credits = courses.reduce((total,course)=>total+course.credits,0)
-  return <main id="main" className="wrap workspace">
+  return <main id="main" tabIndex={-1} className="wrap workspace">
     <p className="eyebrow">THE STUDY DESK / OVERVIEW</p>
     <div className="workspace-head"><div><h1>Sample Dashboard</h1><p className="lead">A fictional view of a term. No personal GPA, assignments or analytics are connected.</p></div><Link href="/courses" className="button">Browse courses <span aria-hidden="true">→</span></Link></div>
     <div className="overview">

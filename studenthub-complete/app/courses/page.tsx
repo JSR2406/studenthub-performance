@@ -6,7 +6,7 @@ import { sampleCourses as courses } from '../sample-courses'
 export default function Courses() {
   const [query,setQuery] = useState('')
   const filtered = courses.filter(course => (course.title+' '+course.code+' '+course.description+' '+course.instructor).toLowerCase().includes(query.trim().toLowerCase()))
-  return <main id="main" className="wrap workspace">
+  return <main id="main" tabIndex={-1} className="wrap workspace">
     <p className="eyebrow">THE STUDY DESK / CATALOG</p>
     <div className="workspace-head"><div><h1>Sample Courses</h1><p className="lead">Illustrative catalog only. No live course, roster or enrollment data is queried.</p></div><Link href="/dashboard" className="text-link">← Back to dashboard</Link></div>
     <div className="catalog-tools"><div className="search-field"><label htmlFor="course-filter">Filter fictional courses by title or code</label><input id="course-filter" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try DEMO-101" /></div><button type="button" className="text-link clear" onClick={()=>setQuery('')} disabled={!query}>Clear filter</button></div>
