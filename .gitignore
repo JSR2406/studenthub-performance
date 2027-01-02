@@ -72,3 +72,6 @@ htmlcov/
 
 # Alembic
 alembic/versions/__pycache__/
+
+# TypeScript incremental build cache
+*.tsbuildinfo

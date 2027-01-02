@@ -1,27 +1,26 @@
-from typing import Optional
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict, Field, field_validator
 
-class UserBase(BaseModel):
-    email: Optional[EmailStr] = None
-    is_active: Optional[bool] = True
-    is_superuser: bool = False
-    full_name: Optional[str] = None
-
-class UserCreate(UserBase):
+class UserCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     email: EmailStr
-    password: str
+    password: str = Field(min_length=12, max_length=72)
+    full_name: str | None = Field(default=None, max_length=100)
 
-class UserUpdate(UserBase):
-    password: Optional[str] = None
+    @field_validator("password")
+    @classmethod
+    def bcrypt_limit(cls, value):
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password exceeds the supported byte length")
+        return value
 
-class UserInDBBase(UserBase):
-    id: Optional[int] = None
+class UserUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    full_name: str | None = Field(default=None, max_length=100)
 
-    class Config:
-        orm_mode = True
-
-class User(UserInDBBase):
-    pass
-
-class UserInDB(UserInDBBase):
-    hashed_password: str
+class User(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    email: EmailStr
+    full_name: str | None
+    is_active: bool
+    is_superuser: bool

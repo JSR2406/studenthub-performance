@@ -1,42 +1,33 @@
-from typing import Generator, Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt, JWTError
-from pydantic import ValidationError
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core import security
 from app.core.config import settings
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.token import TokenPayload
 
-reusable_oauth2 = OAuth2PasswordBearer(
-    tokenUrl=f"{settings.API_V1_STR}/login/access-token"
-)
+reusable_oauth2 = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/login/access-token")
 
-async def get_current_user(
-    db: AsyncSession = Depends(get_db),
-    token: str = Depends(reusable_oauth2)
-) -> User:
+def unauthorized():
+    return HTTPException(status_code=401, detail="Could not validate credentials", headers={"WWW-Authenticate": "Bearer"})
+
+async def get_current_user(db: AsyncSession = Depends(get_db), token: str = Depends(reusable_oauth2)) -> User:
     try:
-        payload = jwt.decode(
-            token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
-        )
-        token_data = TokenPayload(**payload)
-    except (JWTError, ValidationError):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Could not validate credentials",
-        )
-    
-    # This is a simplified version. In a real async app, you'd query the DB.
-    # Since we don't have a CRUD layer yet, I'll assume we can fetch the user.
-    # For now, let's just return a mock or implement a direct DB query.
-    
-    # result = await db.execute(select(User).filter(User.id == token_data.sub))
-    # user = result.scalars().first()
-    
-    # Placeholder for now to avoid import errors with missing CRUD
-    # We will implement CRUD next.
-    return User(id=token_data.sub, email="test@example.com") 
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[security.ALGORITHM],
+                             options={"require_exp": True, "require_sub": True})
+        sub = payload["sub"]
+        if not isinstance(sub, str) or not sub.isdecimal() or len(sub) > 10 or not 0 < int(sub) <= 2147483647:
+            raise ValueError("Invalid subject")
+    except (JWTError, ValueError, KeyError, TypeError):
+        raise unauthorized()
+    user = (await db.execute(select(User).where(User.id == int(sub)))).scalar_one_or_none()
+    if user is None:
+        raise unauthorized()
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="Account inactive")
+    return user
+
+async def get_current_active_user(user: User = Depends(get_current_user)) -> User:
+    return user

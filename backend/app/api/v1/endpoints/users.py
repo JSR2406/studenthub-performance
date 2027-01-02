@@ -2,6 +2,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.api import deps
 from app.models.user import User
@@ -33,11 +34,16 @@ async def register_user(
     user = User(
         email=user_in.email,
         hashed_password=get_password_hash(user_in.password),
+        full_name=user_in.full_name,
         is_active=True,
         is_superuser=False
     )
     db.add(user)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="Account already exists")
     await db.refresh(user)
     
     return user

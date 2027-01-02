@@ -1,17 +1,15 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey, func
 from sqlalchemy.orm import relationship
 from app.db.base_class import Base
-from datetime import datetime
 
 class Task(Base):
+    __tablename__ = "tasks"
     id = Column(Integer, primary_key=True, index=True)
-    title = Column(String, index=True)
+    title = Column(String, nullable=False)
     description = Column(String, nullable=True)
-    is_completed = Column(Boolean, default=False)
+    is_completed = Column(Boolean, default=False, nullable=False)
     due_date = Column(DateTime, nullable=True)
-    owner_id = Column(Integer, ForeignKey("user.id"))
-    
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
     owner = relationship("User", back_populates="tasks")
-
-# Update User model to include tasks relationship (this would usually be in user.py, but for simplicity we assume it's handled or we add it here if we could edit user.py easily. 
-# Actually, I should update user.py to add the relationship if I want to access user.tasks, but it's not strictly necessary for basic CRUD).

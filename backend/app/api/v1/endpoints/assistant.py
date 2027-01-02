@@ -1,19 +1,8 @@
-from typing import Any
-
-from fastapi import APIRouter, Depends, Body
+from fastapi import APIRouter, Depends, HTTPException
 from app.api import deps
-from app.models.user import User
-from app.services.ai_service import ai_service
 
 router = APIRouter()
 
 @router.post("/chat")
-async def chat_with_agent(
-    query: str = Body(..., embed=True),
-    current_user: User = Depends(deps.get_current_user),
-) -> Any:
-    """
-    Chat with the AI Agent.
-    """
-    response = await ai_service.run_agent(query)
-    return {"response": response}
+async def assistant_unavailable(user=Depends(deps.get_current_user)):
+    raise HTTPException(status_code=503, detail="Assistant disabled until grounded, owner-isolated context is verified.")

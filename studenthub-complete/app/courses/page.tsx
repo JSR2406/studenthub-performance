@@ -1,46 +1,17 @@
 'use client'
-
-import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase'
+import { useState } from 'react'
+import Link from 'next/link'
+import { sampleCourses as courses } from '../sample-courses'
 
 export default function Courses() {
-  const [courses, setCourses] = useState<any[]>([])
-
-  useEffect(() => {
-    async function fetchCourses() {
-      const { data } = await supabase
-        .from('courses')
-        .select('*, assignments(count)')
-      setCourses(data || [])
-    }
-    fetchCourses()
-  }, [])
-
-  return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold mb-6">All Courses</h1>
-      
-      <div className="space-y-4">
-        {courses.map((course) => (
-          <div key={course.id} className="bg-white rounded-lg shadow p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <h2 className="text-2xl font-semibold">{course.title}</h2>
-                <p className="text-gray-600 mt-2">{course.code}</p>
-                <p className="text-gray-700 mt-2">{course.description}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-sm text-gray-500">Instructor</p>
-                <p className="font-medium">{course.instructor}</p>
-              </div>
-            </div>
-            <div className="flex gap-4 mt-4 text-sm text-gray-600">
-              <span>📚 {course.credits} Credits</span>
-              <span>📅 {course.semester}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
+  const [query,setQuery] = useState('')
+  const filtered = courses.filter(course => (course.title+' '+course.code+' '+course.description+' '+course.instructor).toLowerCase().includes(query.trim().toLowerCase()))
+  return <main id="main" tabIndex={-1} className="wrap workspace">
+    <p className="eyebrow">THE STUDY DESK / CATALOG</p>
+    <div className="workspace-head"><div><h1>Sample Courses</h1><p className="lead">Illustrative catalog only. No live course, roster or enrollment data is queried.</p></div><Link href="/dashboard" className="text-link">← Back to dashboard</Link></div>
+    <div className="catalog-tools"><div className="search-field"><label htmlFor="course-filter">Filter fictional courses by title or code</label><input id="course-filter" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try DEMO-101" /></div><button type="button" className="text-link clear" onClick={()=>setQuery('')} disabled={!query}>Clear filter</button></div>
+    <p role="status" className="result-count">{filtered.length} of {courses.length} sample courses</p>
+    {filtered.length===0 ? <div className="empty"><h2>No matching examples</h2><p>Try another title or course code, or clear your filter.</p><button type="button" className="button" onClick={()=>setQuery('')}>Clear filter</button></div> :
+    <div className="catalog-list">{filtered.map((course,index)=><article className="catalog-card" key={course.id}><div><span className="micro">{course.code} / FICTIONAL</span><h2>{course.title}</h2><p>{course.description}</p></div><span className={'letter letter-'+index}>{course.credits}<small>credits</small></span><dl><div><dt>Instructor</dt><dd>{course.instructor}</dd></div><div><dt>Term</dt><dd>{course.semester}</dd></div></dl></article>)}</div>}
+  </main>
 }
