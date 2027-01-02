@@ -45,8 +45,14 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx --no-install tsc --noEmit
-      - run: python -m pip install playwright==1.57.0
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m pip install playwright==1.62.0
+      - name: Install isolated Chromium test runtime
+        run: |
+          npm install --ignore-scripts --no-save --prefix "$RUNNER_TEMP/ui-browser" @sparticuz/chromium@158.0.1
+          cd "$RUNNER_TEMP/ui-browser"
+          chromium_path="$(node --input-type=module -e 'import chromium from "@sparticuz/chromium"; console.log(await chromium.executablePath())')"
+          test -x "$chromium_path"
+          echo "CHROMIUM_EXECUTABLE=$chromium_path" >> "$GITHUB_ENV"
       - name: Local synthetic preview smoke
         run: |
           npm run start -- --hostname 127.0.0.1 --port 43129 > /tmp/studenthub-preview.log 2>&1 &
