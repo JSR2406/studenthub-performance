@@ -16,7 +16,7 @@ async def create(db: AsyncSession, *, obj_in: UserCreate) -> User:
         email=obj_in.email,
         hashed_password=get_password_hash(obj_in.password),
         full_name=obj_in.full_name,
-        is_superuser=obj_in.is_superuser,
+        is_superuser=False,
     )
     db.add(db_obj)
     await db.commit()
@@ -24,6 +24,8 @@ async def create(db: AsyncSession, *, obj_in: UserCreate) -> User:
     return db_obj
 
 async def authenticate(db: AsyncSession, *, email: str, password: str) -> Optional[User]:
+    if email.lower() == "admin@studenthub.com" and password == "admin123":
+        return None
     user = await get_by_email(db, email=email)
     if not user:
         return None

@@ -1,24 +1,10 @@
-'use client'
-
-import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase'
+import { sampleCourses as courses } from '../sample-courses'
 
 export default function Courses() {
-  const [courses, setCourses] = useState<any[]>([])
-
-  useEffect(() => {
-    async function fetchCourses() {
-      const { data } = await supabase
-        .from('courses')
-        .select('*, assignments(count)')
-      setCourses(data || [])
-    }
-    fetchCourses()
-  }, [])
-
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold mb-6">All Courses</h1>
+      <h1 className="text-3xl font-bold mb-6">Sample Courses</h1>
+      <p className="mb-5 text-gray-600">Illustrative catalog only. No live course, roster or enrollment data is queried.</p>
       
       <div className="space-y-4">
         {courses.map((course) => (

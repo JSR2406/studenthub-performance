@@ -1,60 +1,21 @@
 # 🎓 Student Performance Hub
 
-A comprehensive, full-stack student performance management platform with AI-powered features, knowledge management, and productivity tools.
+StudentHub contains an authenticated personal task-planning API and a separate public, synthetic course preview. The frontend does not connect to private records or the API. It is a reviewer demo, not an educational records system.
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Python](https://img.shields.io/badge/python-3.10+-blue.svg)
-![Next.js](https://img.shields.io/badge/next.js-16.0-black.svg)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green.svg)
-
-## ✨ Features
-
-### 🔐 Authentication & User Management
-- Secure JWT-based authentication
-- User registration and login
-- Password hashing with bcrypt
-- Protected routes and role-based access
-
-### 📊 Dashboard
-- Real-time GPA tracking
-- Assignment overview
-- Study hours monitoring
-- Recent activity feed
-- Performance analytics
-
-### 📝 Task Planner
-- Create and manage tasks
-- Mark tasks as complete
-- Progress tracking
-- Persistent storage with PostgreSQL
-
-### 📚 Knowledge Vault (RAG)
-- Upload and store documents (TXT, PDF, MD)
-- AI-powered semantic search
-- Vector embeddings with ChromaDB
-- Document retrieval and Q&A
-
-### 🔗 Integrations
-- Google Drive sync (OAuth ready)
-- GitHub integration
-- Notion connector
-- Extensible integration framework
-
-### 🤖 AI Assistant
-- Chat interface
-- Context-aware responses
-- Knowledge base integration
+- The backend verifies signed, expiring user IDs against active database users and scopes task list/create/read/update/delete and dashboard counts to the authenticated owner. GPA and study hours are unavailable because no corresponding data model exists.
+- Knowledge upload/search, AI assistant, unverified OAuth and unauthenticated WebSocket messaging are disabled (fail closed) until document ownership, private storage, room authorization and grounding are implemented.
+- Do not submit real academic records, documents or credentials to the public preview. No grading or academic decision is automated.
 
 ## 🛠️ Tech Stack
 
 ### Backend
 - **Framework**: FastAPI
 - **Database**: PostgreSQL
-- **Cache**: Redis
-- **Vector DB**: ChromaDB
+- **Cache**: not connected (reserved for future work)
+- **Vector DB**: not connected (ChromaDB integration reserved)
 - **ORM**: SQLAlchemy (async)
 - **Migrations**: Alembic
-- **Authentication**: JWT (python-jose)
+- **Authentication**: JWT (python-jose), bcrypt
 
 ### Frontend
 - **Framework**: Next.js 16 (React 19)
@@ -78,7 +39,7 @@ A comprehensive, full-stack student performance management platform with AI-powe
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/YOUR_USERNAME/studenthub-performance.git
+git clone https://github.com/JSR2406/studenthub-performance.git
 cd studenthub-performance
 ```
 
@@ -104,11 +65,9 @@ docker-compose exec backend alembic upgrade head
 - Backend API: http://localhost:8000/docs
 - Health Check: http://localhost:8000/health
 
-### Default Credentials
-- **Email**: `admin@studenthub.com`
-- **Password**: `admin123`
+### Account setup
 
-> ⚠️ **Important**: Change the admin password immediately after first login!
+No default administrator is created. Generate a random signing secret (for example `python -c "import secrets; print(secrets.token_urlsafe(48))"`) and set it in the local .env. Register synthetic accounts via the API for reviewer testing. Existing deployments with the former default account must disable or rotate it before use; the known default password is rejected.
 
 ## 📁 Project Structure
 
@@ -157,7 +116,7 @@ REDIS_URL=redis://redis:6379/0
 VECTOR_DB_HOST=vectordb
 
 # Security
-SECRET_KEY=your-secret-key-here
+SECRET_KEY=<random-unique-secret-at-least-32-characters>
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
 # API
@@ -183,10 +142,10 @@ Once the backend is running, visit:
 |----------|--------|-------------|
 | `/api/v1/login/access-token` | POST | User login |
 | `/api/v1/users/register` | POST | User registration |
-| `/api/v1/dashboard/stats` | GET | Dashboard statistics |
-| `/api/v1/planner/` | GET/POST | Task management |
-| `/api/v1/knowledge/upload` | POST | Upload documents |
-| `/api/v1/knowledge/search` | POST | Search knowledge base |
+| `/api/v1/dashboard/stats` | GET | Owner task counts; academic metrics unavailable |
+| `/api/v1/planner/` | GET/POST | Owner-scoped task management |
+| `/api/v1/knowledge/upload` | POST | Disabled (503) |
+| `/api/v1/knowledge/search` | POST | Disabled (503) |
 | `/health` | GET | Health check |
 
 ## 🧪 Development
@@ -204,8 +163,8 @@ uvicorn app.main:app --reload
 
 **Frontend:**
 ```bash
-cd frontend
-npm install
+cd studenthub-complete
+npm ci
 npm run dev
 ```
 
@@ -292,3 +251,10 @@ For questions or support, please open an issue on GitHub.
 ---
 
 **Built with ❤️ for students, by students**
+
+
+## Verification and production blockers
+
+The tracked runnable preview is `studenthub-complete/`; the nested `frontend` entries are gitlinks without a supplied submodule mapping. The public course cards are intentionally static; no Supabase request or live data is used. The existing frontend and backend are not yet joined by a verified authenticated session.
+
+Run locally with fresh synthetic-only database credentials: backend requirements + `requirements-test.txt`, then `python -m pytest tests` from backend. Tests use a temporary SQLite database with real JWT verification and two synthetic account owners. Postgres migration upgrade/downgrade on an isolated staging database, production secret/credential governance, session revocation, rate limiting, security/dependency and privacy review, monitoring and load/recovery validation remain release blockers. Do not deploy this prototype to handle real student records.
